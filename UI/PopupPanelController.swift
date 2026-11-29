@@ -14,6 +14,7 @@ final class PopupPanelController {
     var searchQuery: String = ""
     var selectedItemID: UUID?
     private(set) var isVisible: Bool = false
+    private(set) var isAccessibilityGranted: Bool = false
 
     private var panel: PopupPanel?
     private var previousApp: NSRunningApplication?
@@ -46,6 +47,7 @@ final class PopupPanelController {
 
         searchQuery = ""
         selectedItemID = store.items.first?.id
+        isAccessibilityGranted = pasteService.isAccessibilityGranted
 
         let panel = ensurePanel()
         positionPanelNearCursor(panel)
@@ -97,6 +99,11 @@ final class PopupPanelController {
     func clearSearch() {
         searchQuery = ""
         selectedItemID = displayedItems.first?.id
+    }
+
+    func requestAccessibilityAccess() {
+        close()
+        pasteService.requestAccessibilityAccess()
     }
 
     // MARK: - Keyboard Handling

@@ -20,6 +20,10 @@ struct PopupView: View {
                 .opacity(0.4)
 
             contentArea
+
+            if !controller.isAccessibilityGranted {
+                accessibilityBannerView
+            }
         }
         .frame(
             width: PopupPanelController.panelSize.width,
@@ -147,5 +151,32 @@ struct PopupView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding()
+    }
+
+    private var accessibilityBannerView: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "hand.raised.fill")
+                .font(.system(size: 11))
+                .foregroundStyle(.orange)
+
+            Text("Enable Accessibility to auto-paste")
+                .font(.system(size: 11))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+
+            Spacer()
+
+            Button("Grant") {
+                controller.requestAccessibilityAccess()
+            }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.mini)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(Color.primary.opacity(0.05))
+        .overlay(alignment: .top) {
+            Divider().opacity(0.4)
+        }
     }
 }
