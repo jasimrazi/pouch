@@ -154,27 +154,33 @@ struct PopupView: View {
     }
 
     private var accessibilityBannerView: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: 10) {
             Image(systemName: "hand.raised.fill")
-                .font(.system(size: 11))
+                .font(.system(size: 16, weight: .medium))
                 .foregroundStyle(.orange)
 
-            Text("Enable Accessibility to auto-paste")
-                .font(.system(size: 11))
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Accessibility permission needed")
+                    .font(.system(size: 12.5, weight: .semibold))
+                    .foregroundStyle(.primary)
+                Text("Allow auto-paste when selecting items")
+                    .font(.system(size: 11.5))
+                    .foregroundStyle(.secondary)
+            }
+            .lineLimit(1)
 
-            Spacer()
+            Spacer(minLength: 8)
 
             Button("Grant") {
                 controller.requestAccessibilityAccess()
             }
             .buttonStyle(.borderedProminent)
-            .controlSize(.mini)
+            .controlSize(.regular)
+            .font(.system(size: 12.5, weight: .semibold))
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .background(Color.primary.opacity(0.05))
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+        .background(Color.primary.opacity(0.06))
         .overlay(alignment: .top) {
             Divider().opacity(0.4)
         }
