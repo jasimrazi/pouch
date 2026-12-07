@@ -19,16 +19,6 @@
       <sub><b>Snipping Overlay (<code>Cmd+Shift+S</code>)</b></sub>
     </td>
   </tr>
-  <tr>
-    <td align="center" width="50%">
-      <img src="docs/screenshots/snip-editor.png" alt="Snip & Sketch Markup Editor" width="400" /><br />
-      <sub><b>Snip &amp; Sketch Markup Editor</b></sub>
-    </td>
-    <td align="center" width="50%">
-      <img src="docs/screenshots/settings.png" alt="Pouch Settings" width="280" /><br />
-      <sub><b>Preferences &amp; App Exclusions</b></sub>
-    </td>
-  </tr>
 </table>
 
 ---
