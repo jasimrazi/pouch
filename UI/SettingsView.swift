@@ -95,8 +95,6 @@ struct SettingsView: View {
                     pasteService.openAccessibilitySettings()
                 }
 
-                Divider()
-
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Screen Recording (snipping tool)")
@@ -146,7 +144,8 @@ struct SettingsView: View {
                 }
 
                 HStack {
-                    TextField("Bundle ID (e.g. com.google.Chrome)", text: $newBundleID)
+                    TextField("", text: $newBundleID, prompt: Text("Bundle ID (e.g. com.google.Chrome)"))
+                        .labelsHidden()
                         .textFieldStyle(.roundedBorder)
                         .onSubmit {
                             addEnteredBundleID()
