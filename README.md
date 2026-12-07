@@ -102,6 +102,16 @@ Pouch runs as a menu-bar-only app (`LSUIElement = YES`) with no Dock icon. Click
 
 ---
 
+## Install Directly (No Xcode Required)
+
+1. Download [dist/Pouch.dmg](dist/Pouch.dmg).
+2. Double-click `Pouch.dmg` to mount it, then drag **Pouch.app** into **Applications**.
+3. Open **Pouch** from Spotlight or `/Applications`.
+
+> **First-time Gatekeeper note:** Because the prebuilt `Pouch.dmg` is ad-hoc signed (not notarized with an Apple Developer ID), macOS may warn that it cannot verify the developer when downloaded from the internet. If blocked, go to **System Settings → Privacy & Security** and click **Open Anyway** (or run `xattr -cr /Applications/Pouch.app` in Terminal).
+
+---
+
 ## Building, Installing, and Testing
 
 ### Run from Xcode
