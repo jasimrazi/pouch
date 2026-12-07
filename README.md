@@ -1,14 +1,17 @@
 <div align="center">
   <img src="Assets.xcassets/AppIcon.appiconset/icon_128x128@2x.png" width="112" height="112" alt="Pouch app icon" />
   <h1>Pouch</h1>
-  <p>A native macOS menu bar clipboard history manager inspired by the Windows 11 clipboard flyout (<code>Win+V</code>).</p>
+  <p>A native macOS menu bar clipboard history manager and snipping tool inspired by Windows (<code>Win+V</code> &amp; <code>Win+Shift+S</code>).</p>
 </div>
 
 ---
 
 ## Features
 
-- **Global Hotkey (`Cmd+Shift+V`)**: Opens a non-activating floating flyout near your mouse cursor (clamped to the current screen) without stealing focus from the active app. Fully customizable in Settings via `KeyboardShortcuts`.
+- **Global Hotkeys (`Cmd+Shift+V` & `Cmd+Shift+S`)**: Open the non-activating clipboard flyout near your cursor (`Cmd+Shift+V`) or freeze the screen to take a snip (`Cmd+Shift+S`) without stealing focus from your workflow. Both shortcuts are customizable in Settings via `KeyboardShortcuts`.
+- **Windows 10–Style Snipping Tool (`Cmd+Shift+S`)**: Uses `ScreenCaptureKit` (`SCScreenshotManager`) to freeze all displays at full Retina resolution in memory—never writing temporary capture files to disk. Supports **Rectangular**, **Freeform** (transparent outside the path), **Window** (hover highlight via `CGWindowListCopyWindowInfo`), and **Fullscreen** snips.
+- **Snip Notification & Markup Editor**: A non-activating bottom-right toast confirms `"Snip saved to clipboard"` and opens a **Snip & Sketch** editor window when clicked—featuring Ballpoint Pen, Pencil, Highlighter (with color/size popovers), Eraser, Crop, Undo/Redo, Zoom, Copy (adds to in-memory history), and explicit Save (`NSSavePanel` for PNG/JPEG).
+- **Memory-Only Snip History**: Snip images appear in the `Cmd+Shift+V` popup and can be pasted, pinned, and deleted during the session, but are marked `persistToDisk = false` so they are never written to `Application Support` and clear on quit.
 - **Captures Text, Images, and Files**: Polls `NSPasteboard.general.changeCount` every `0.5s` for plain text, PNG/TIFF images (stored as PNGs up to 20 MB), and file URLs, recording the source app name and relative timestamp.
 - **Smart Filtering & Deduplication**: Ignores empty or whitespace-only text, ignores self-writes made during paste-back, and moves duplicate copies back to the top instead of creating duplicates.
 - **Password Manager Protection**: Skips entries tagged with `org.nspasteboard.ConcealedType` or `org.nspasteboard.TransientType` (enabled by default).
@@ -24,6 +27,8 @@
 | Action | Shortcut / Gesture |
 | --- | --- |
 | Toggle clipboard popup | `Cmd+Shift+V` (default, customizable) |
+| Start screen snip (or cancel active overlay) | `Cmd+Shift+S` (default, customizable) |
+| Cancel active snip | `Esc`, toolbar `×`, or right-click |
 | Move selection | `Up` / `Down` |
 | Paste selected item | `Return` or click card |
 | Pin / unpin selected item | `Cmd+P` or hover pin button |
@@ -38,13 +43,14 @@
 Pouch runs as a menu-bar-only app (`LSUIElement = YES`) with no Dock icon. Click the clipboard icon in the menu bar for:
 
 - **Open Clipboard History** — opens the popup near your cursor.
+- **New Snip (Cmd+Shift+S)** — freezes the screen and opens the snipping toolbar.
 - **Clear History** — clears all unpinned items while preserving pinned items.
 - **Settings...** — opens the Preferences window with:
-  - **Global Shortcut** recorder (`KeyboardShortcuts.Recorder`)
+  - **Global Shortcut** recorders (`Open Clipboard History` and `New Snip` via `KeyboardShortcuts.Recorder`)
   - **Unpinned History Limit** slider & stepper (`10`–`100` items)
   - **Password Manager Privacy** toggle (`Don't store text copied from password managers`, default ON)
   - **Launch at Login** toggle (`SMAppService.mainApp`)
-  - **Accessibility Permission** status indicator & **Open Accessibility Settings...** button
+  - **Permissions** status indicators & buttons for **Accessibility** and **Screen Recording**
   - **Disable Hotkey in These Apps** bundle ID list with manual input and a quick-add **Running Apps** menu
 
 ---
@@ -62,7 +68,10 @@ Pouch runs as a menu-bar-only app (`LSUIElement = YES`) with no Dock icon. Click
 | [Services/PasteService.swift](Services/PasteService.swift) | Pasteboard write-back, app reactivation, synthetic `Cmd+V` `CGEvent` posting, Accessibility checks, and fallback HUD notice |
 | [UI/PopupPanel.swift](UI/PopupPanel.swift) & [UI/PopupPanelController.swift](UI/PopupPanelController.swift) | `.nonactivatingPanel` `NSPanel` subclass (`canBecomeKey = true`), cursor-clamped positioning, auto-dismiss monitors, and keyboard routing |
 | [UI/PopupView.swift](UI/PopupView.swift) & [UI/ClipboardCardView.swift](UI/ClipboardCardView.swift) | Windows 11 flyout layout, live search bar, card previews, hover actions, relative timestamps, and Accessibility banner |
-| [UI/SettingsView.swift](UI/SettingsView.swift) | SwiftUI Preferences form for shortcuts, history size, privacy, startup, Accessibility, and app exclusions |
+| [UI/SettingsView.swift](UI/SettingsView.swift) | SwiftUI Preferences form for shortcuts, history size, privacy, startup, permissions, and app exclusions |
+| [Snipping/SnipCoordinator.swift](Snipping/SnipCoordinator.swift) & [Snipping/ScreenCaptureService.swift](Snipping/ScreenCaptureService.swift) | `Cmd+Shift+S` snip flow, `ScreenCaptureKit` full-Retina display freeze, permission guidance, and clipboard registration |
+| [Snipping/SnipOverlayWindow.swift](Snipping/SnipOverlayWindow.swift), [Snipping/SnipToolbarView.swift](Snipping/SnipToolbarView.swift), [Snipping/WindowPicker.swift](Snipping/WindowPicker.swift) | Multi-display dimmed overlay, top mode pill, rectangular/freeform/window/fullscreen selection |
+| [Snipping/SnipToastController.swift](Snipping/SnipToastController.swift) & [Snipping/SnipEditorWindow.swift](Snipping/SnipEditorWindow.swift) | Non-activating bottom-right snip toast and Snip & Sketch markup/crop/save editor |
 
 ---
 
@@ -92,6 +101,18 @@ Press **Cmd+U** in Xcode or run:
 ```bash
 xcodebuild test -project Pouch.xcodeproj -scheme Pouch -destination 'platform=macOS'
 ```
+
+---
+
+## Granting Screen Recording Permission
+
+To freeze and capture displays via `ScreenCaptureKit` (`Cmd+Shift+S` or **New Snip**), Pouch requires **Screen Recording** permission:
+
+1. On your first snip attempt, macOS prompts for Screen Recording permission (or Pouch opens a guidance window if permission is not yet granted).
+2. Open **System Settings → Privacy & Security → Screen Recording** (also reachable from Pouch's **Settings... → Open Screen Recording Settings...**) and enable **Pouch**.
+3. Quit and relaunch Pouch after enabling Screen Recording if macOS asks you to reopen the app for the permission to take effect.
+
+> **Note on periodic re-approval:** Modern macOS versions (macOS Sequoia and later) periodically ask you to re-confirm Screen Recording access for apps that capture the screen. If macOS prompts to continue allowing Pouch, click **Allow** (or re-enable it in **System Settings → Privacy & Security → Screen Recording**).
 
 ---
 

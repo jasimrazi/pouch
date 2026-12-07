@@ -23,6 +23,17 @@
 		AA00010E0000000000000001 /* KeyboardShortcuts in Frameworks */ = {isa = PBXBuildFile; productRef = AA0006010000000000000001 /* KeyboardShortcuts */; };
 		AA00010F0000000000000001 /* ClipboardStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0002100000000000000001 /* ClipboardStoreTests.swift */; };
 		AA0001100000000000000001 /* ClipboardMonitorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0002110000000000000001 /* ClipboardMonitorTests.swift */; };
+		AA0001110000000000000001 /* SnipModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0002120000000000000001 /* SnipModels.swift */; };
+		AA0001120000000000000001 /* ScreenCaptureService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0002130000000000000001 /* ScreenCaptureService.swift */; };
+		AA0001130000000000000001 /* WindowPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0002140000000000000001 /* WindowPicker.swift */; };
+		AA0001140000000000000001 /* SnipToolbarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0002150000000000000001 /* SnipToolbarView.swift */; };
+		AA0001150000000000000001 /* SnipOverlayWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0002160000000000000001 /* SnipOverlayWindow.swift */; };
+		AA0001160000000000000001 /* SnipToastController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0002170000000000000001 /* SnipToastController.swift */; };
+		AA0001170000000000000001 /* SnipEditorModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0002180000000000000001 /* SnipEditorModel.swift */; };
+		AA0001180000000000000001 /* SnipEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0002190000000000000001 /* SnipEditorView.swift */; };
+		AA0001190000000000000001 /* SnipEditorWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00021A0000000000000001 /* SnipEditorWindow.swift */; };
+		AA00011A0000000000000001 /* SnipCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00021B0000000000000001 /* SnipCoordinator.swift */; };
+		AA00011B0000000000000001 /* SnippingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00021C0000000000000001 /* SnippingTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -55,6 +66,17 @@
 		AA00020F0000000000000001 /* Pouch.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Pouch.entitlements; sourceTree = "<group>"; };
 		AA0002100000000000000001 /* ClipboardStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipboardStoreTests.swift; sourceTree = "<group>"; };
 		AA0002110000000000000001 /* ClipboardMonitorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipboardMonitorTests.swift; sourceTree = "<group>"; };
+		AA0002120000000000000001 /* SnipModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnipModels.swift; sourceTree = "<group>"; };
+		AA0002130000000000000001 /* ScreenCaptureService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenCaptureService.swift; sourceTree = "<group>"; };
+		AA0002140000000000000001 /* WindowPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowPicker.swift; sourceTree = "<group>"; };
+		AA0002150000000000000001 /* SnipToolbarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnipToolbarView.swift; sourceTree = "<group>"; };
+		AA0002160000000000000001 /* SnipOverlayWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnipOverlayWindow.swift; sourceTree = "<group>"; };
+		AA0002170000000000000001 /* SnipToastController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnipToastController.swift; sourceTree = "<group>"; };
+		AA0002180000000000000001 /* SnipEditorModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnipEditorModel.swift; sourceTree = "<group>"; };
+		AA0002190000000000000001 /* SnipEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnipEditorView.swift; sourceTree = "<group>"; };
+		AA00021A0000000000000001 /* SnipEditorWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnipEditorWindow.swift; sourceTree = "<group>"; };
+		AA00021B0000000000000001 /* SnipCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnipCoordinator.swift; sourceTree = "<group>"; };
+		AA00021C0000000000000001 /* SnippingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnippingTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -91,6 +113,7 @@
 				AA0002010000000000000001 /* PouchApp.swift */,
 				AA0003020000000000000001 /* Models */,
 				AA0003030000000000000001 /* Services */,
+				AA0003070000000000000001 /* Snipping */,
 				AA0003040000000000000001 /* UI */,
 				AA00020D0000000000000001 /* Assets.xcassets */,
 				AA00020E0000000000000001 /* Info.plist */,
@@ -136,8 +159,26 @@
 			children = (
 				AA0002100000000000000001 /* ClipboardStoreTests.swift */,
 				AA0002110000000000000001 /* ClipboardMonitorTests.swift */,
+				AA00021C0000000000000001 /* SnippingTests.swift */,
 			);
 			path = PouchTests;
+			sourceTree = "<group>";
+		};
+		AA0003070000000000000001 /* Snipping */ = {
+			isa = PBXGroup;
+			children = (
+				AA0002120000000000000001 /* SnipModels.swift */,
+				AA0002130000000000000001 /* ScreenCaptureService.swift */,
+				AA0002140000000000000001 /* WindowPicker.swift */,
+				AA0002150000000000000001 /* SnipToolbarView.swift */,
+				AA0002160000000000000001 /* SnipOverlayWindow.swift */,
+				AA0002170000000000000001 /* SnipToastController.swift */,
+				AA0002180000000000000001 /* SnipEditorModel.swift */,
+				AA0002190000000000000001 /* SnipEditorView.swift */,
+				AA00021A0000000000000001 /* SnipEditorWindow.swift */,
+				AA00021B0000000000000001 /* SnipCoordinator.swift */,
+			);
+			path = Snipping;
 			sourceTree = "<group>";
 		};
 		AA0003060000000000000001 /* Products */ = {
@@ -266,6 +307,16 @@
 				AA00010A0000000000000001 /* PopupView.swift in Sources */,
 				AA00010B0000000000000001 /* ClipboardCardView.swift in Sources */,
 				AA00010C0000000000000001 /* SettingsView.swift in Sources */,
+				AA0001110000000000000001 /* SnipModels.swift in Sources */,
+				AA0001120000000000000001 /* ScreenCaptureService.swift in Sources */,
+				AA0001130000000000000001 /* WindowPicker.swift in Sources */,
+				AA0001140000000000000001 /* SnipToolbarView.swift in Sources */,
+				AA0001150000000000000001 /* SnipOverlayWindow.swift in Sources */,
+				AA0001160000000000000001 /* SnipToastController.swift in Sources */,
+				AA0001170000000000000001 /* SnipEditorModel.swift in Sources */,
+				AA0001180000000000000001 /* SnipEditorView.swift in Sources */,
+				AA0001190000000000000001 /* SnipEditorWindow.swift in Sources */,
+				AA00011A0000000000000001 /* SnipCoordinator.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -275,6 +326,7 @@
 			files = (
 				AA00010F0000000000000001 /* ClipboardStoreTests.swift in Sources */,
 				AA0001100000000000000001 /* ClipboardMonitorTests.swift in Sources */,
+				AA00011B0000000000000001 /* SnippingTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

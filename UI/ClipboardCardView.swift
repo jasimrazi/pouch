@@ -211,10 +211,16 @@ struct ClipboardCardView: View {
     }
 
     private func loadThumbnailIfNeeded() {
-        guard item.type == .image, let imageURL, thumbnail == nil else {
+        guard item.type == .image, thumbnail == nil else {
             return
         }
-        thumbnail = NSImage(contentsOf: imageURL)
+        if let data = item.inMemoryImageData {
+            thumbnail = NSImage(data: data)
+            return
+        }
+        if let imageURL {
+            thumbnail = NSImage(contentsOf: imageURL)
+        }
     }
 
     private static func relativeTimestamp(from date: Date, to now: Date) -> String {

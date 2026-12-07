@@ -11,14 +11,16 @@ struct SettingsView: View {
     @State private var launchAtLogin: Bool = SMAppService.mainApp.status == .enabled
     @State private var launchAtLoginError: String?
     @State private var isAccessibilityGranted: Bool = false
+    @State private var isScreenRecordingGranted: Bool = false
     @State private var newBundleID: String = ""
 
     var body: some View {
         Form {
             Section("Shortcut") {
                 KeyboardShortcuts.Recorder("Open Clipboard History:", name: .togglePopup)
+                KeyboardShortcuts.Recorder("New Snip:", name: .takeSnip)
 
-                Text("Default is Cmd+Shift+V.")
+                Text("Defaults are Cmd+Shift+V for clipboard history and Cmd+Shift+S for snipping.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -73,10 +75,10 @@ struct SettingsView: View {
                 }
             }
 
-            Section("Accessibility") {
+            Section("Permissions") {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Paste automation permission")
+                        Text("Accessibility (auto-paste)")
                         Text(isAccessibilityGranted ? "Granted — Pouch can paste directly into apps." : "Not granted — items will be copied instead of auto-pasted.")
                             .font(.caption)
                             .foregroundStyle(.secondary)
@@ -92,11 +94,34 @@ struct SettingsView: View {
                 Button("Open Accessibility Settings...") {
                     pasteService.openAccessibilitySettings()
                 }
+
+                Divider()
+
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Screen Recording (snipping tool)")
+                        Text(isScreenRecordingGranted ? "Granted — Pouch can capture screen snips." : "Not granted — required to capture your screen.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+
+                    Spacer()
+
+                    Circle()
+                        .fill(isScreenRecordingGranted ? Color.green : Color.orange)
+                        .frame(width: 8, height: 8)
+                }
+
+                Button("Open Screen Recording Settings...") {
+                    if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture") {
+                        NSWorkspace.shared.open(url)
+                    }
+                }
             }
 
             Section("Disable Hotkey in These Apps") {
                 if settings.excludedBundleIDs.isEmpty {
-                    Text("No excluded apps. Cmd+Shift+V will open Pouch in every app.")
+                    Text("No excluded apps. Global shortcuts work in every app.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 } else {
@@ -166,6 +191,7 @@ struct SettingsView: View {
 
     private func refreshStatus() {
         isAccessibilityGranted = pasteService.isAccessibilityGranted
+        isScreenRecordingGranted = CGPreflightScreenCaptureAccess()
         launchAtLogin = SMAppService.mainApp.status == .enabled
     }
 

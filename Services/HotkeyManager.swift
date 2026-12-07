@@ -7,41 +7,66 @@ extension KeyboardShortcuts.Name {
         "togglePopup",
         initial: Shortcut(.v, modifiers: [.command, .shift])
     )
+
+    static let takeSnip = Self(
+        "takeSnip",
+        initial: Shortcut(.s, modifiers: [.command, .shift])
+    )
 }
 
 @MainActor
 final class HotkeyManager {
     private let settings: AppSettings
-    private let onTrigger: () -> Void
+    private let onTriggerPopup: () -> Void
+    private let onTriggerSnip: () -> Void
 
-    private var listenerTask: Task<Void, Never>?
+    private var popupListenerTask: Task<Void, Never>?
+    private var snipListenerTask: Task<Void, Never>?
     private var appActivationObserver: NSObjectProtocol?
 
-    init(settings: AppSettings, onTrigger: @escaping () -> Void) {
+    init(
+        settings: AppSettings,
+        onTriggerPopup: @escaping () -> Void,
+        onTriggerSnip: @escaping () -> Void
+    ) {
         self.settings = settings
-        self.onTrigger = onTrigger
+        self.onTriggerPopup = onTriggerPopup
+        self.onTriggerSnip = onTriggerSnip
     }
 
     func start() {
-        guard listenerTask == nil else { return }
-
-        listenerTask = Task { @MainActor [weak self] in
-            for await _ in KeyboardShortcuts.events(.keyDown, for: .togglePopup) {
-                guard let self, !Task.isCancelled else { break }
-                if !self.isFrontmostAppExcluded() {
-                    self.onTrigger()
+        if popupListenerTask == nil {
+            popupListenerTask = Task { @MainActor [weak self] in
+                for await _ in KeyboardShortcuts.events(.keyDown, for: .togglePopup) {
+                    guard let self, !Task.isCancelled else { break }
+                    if !self.isFrontmostAppExcluded() {
+                        self.onTriggerPopup()
+                    }
                 }
             }
         }
 
-        appActivationObserver = NSWorkspace.shared.notificationCenter.addObserver(
-            forName: NSWorkspace.didActivateApplicationNotification,
-            object: nil,
-            queue: .main
-        ) { [weak self] notification in
-            let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
-            Task { @MainActor [weak self] in
-                self?.updateShortcutAvailability(frontmostApp: app)
+        if snipListenerTask == nil {
+            snipListenerTask = Task { @MainActor [weak self] in
+                for await _ in KeyboardShortcuts.events(.keyDown, for: .takeSnip) {
+                    guard let self, !Task.isCancelled else { break }
+                    if !self.isFrontmostAppExcluded() {
+                        self.onTriggerSnip()
+                    }
+                }
+            }
+        }
+
+        if appActivationObserver == nil {
+            appActivationObserver = NSWorkspace.shared.notificationCenter.addObserver(
+                forName: NSWorkspace.didActivateApplicationNotification,
+                object: nil,
+                queue: .main
+            ) { [weak self] notification in
+                let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
+                Task { @MainActor [weak self] in
+                    self?.updateShortcutAvailability(frontmostApp: app)
+                }
             }
         }
 
@@ -49,8 +74,10 @@ final class HotkeyManager {
     }
 
     func stop() {
-        listenerTask?.cancel()
-        listenerTask = nil
+        popupListenerTask?.cancel()
+        popupListenerTask = nil
+        snipListenerTask?.cancel()
+        snipListenerTask = nil
 
         if let observer = appActivationObserver {
             NSWorkspace.shared.notificationCenter.removeObserver(observer)
@@ -73,9 +100,9 @@ final class HotkeyManager {
 
     private func updateShortcutAvailability(frontmostApp: NSRunningApplication?) {
         if isFrontmostAppExcluded(frontmostApp: frontmostApp) {
-            KeyboardShortcuts.disable(.togglePopup)
+            KeyboardShortcuts.disable(.togglePopup, .takeSnip)
         } else {
-            KeyboardShortcuts.enable(.togglePopup)
+            KeyboardShortcuts.enable(.togglePopup, .takeSnip)
         }
     }
 }

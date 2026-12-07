@@ -14,9 +14,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private lazy var monitor = ClipboardMonitor(store: store, settings: settings)
     private lazy var pasteService = PasteService(store: store, monitor: monitor, settings: settings)
     private lazy var popupController = PopupPanelController(store: store, pasteService: pasteService)
-    private lazy var hotkeyManager = HotkeyManager(settings: settings) { [weak self] in
-        self?.popupController.toggle()
-    }
+    private lazy var snipCoordinator = SnipCoordinator(monitor: monitor)
+    private lazy var hotkeyManager = HotkeyManager(
+        settings: settings,
+        onTriggerPopup: { [weak self] in
+            self?.popupController.toggle()
+        },
+        onTriggerSnip: { [weak self] in
+            self?.popupController.close()
+            self?.snipCoordinator.toggleSnip()
+        }
+    )
 
     static func main() {
         let app = NSApplication.shared
@@ -66,6 +74,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         openItem.target = self
         menu.addItem(openItem)
 
+        let snipItem = NSMenuItem(
+            title: "New Snip (Cmd+Shift+S)",
+            action: #selector(startNewSnip),
+            keyEquivalent: ""
+        )
+        snipItem.target = self
+        menu.addItem(snipItem)
+
         let clearItem = NSMenuItem(
             title: "Clear History",
             action: #selector(clearHistory),
@@ -100,6 +116,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc private func openClipboardHistory() {
         popupController.show()
+    }
+
+    @objc private func startNewSnip() {
+        popupController.close()
+        // Wait briefly so the menu bar popup finishes dismissing before freezing the display.
+        snipCoordinator.startSnip(delayMilliseconds: 150)
     }
 
     @objc private func clearHistory() {

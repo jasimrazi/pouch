@@ -88,8 +88,18 @@ final class ClipboardStore {
         insertOrPromote(candidate)
     }
 
-    func addImage(pngData: Data, width: Int, height: Int, sourceAppName: String?, timestamp: Date = Date()) {
-        guard !pngData.isEmpty, pngData.count <= Self.maxImageBytes else {
+    func addImage(
+        pngData: Data,
+        width: Int,
+        height: Int,
+        sourceAppName: String?,
+        timestamp: Date = Date(),
+        persistToDisk: Bool = true
+    ) {
+        guard !pngData.isEmpty else {
+            return
+        }
+        if persistToDisk && pngData.count > Self.maxImageBytes {
             return
         }
 
@@ -105,7 +115,9 @@ final class ClipboardStore {
                 imageHash: hash,
                 timestamp: timestamp,
                 isPinned: existing.isPinned,
-                sourceAppName: sourceAppName ?? existing.sourceAppName
+                sourceAppName: sourceAppName ?? existing.sourceAppName,
+                persistToDisk: existing.persistToDisk,
+                inMemoryImageData: existing.inMemoryImageData
             )
             items.insert(promoted, at: 0)
             normalizeAndPersist()
@@ -113,26 +125,44 @@ final class ClipboardStore {
         }
 
         let id = UUID()
-        let filename = "\(id.uuidString).png"
-        let destinationURL = imagesDirectoryURL.appendingPathComponent(filename, isDirectory: false)
+        let item: ClipboardItem
+        if persistToDisk {
+            let filename = "\(id.uuidString).png"
+            let destinationURL = imagesDirectoryURL.appendingPathComponent(filename, isDirectory: false)
 
-        ensureDirectoriesExist()
-        do {
-            try pngData.write(to: destinationURL, options: .atomic)
-        } catch {
-            return
+            ensureDirectoriesExist()
+            do {
+                try pngData.write(to: destinationURL, options: .atomic)
+            } catch {
+                return
+            }
+
+            item = ClipboardItem(
+                id: id,
+                type: .image,
+                imagePath: filename,
+                imageWidth: width,
+                imageHeight: height,
+                imageHash: hash,
+                timestamp: timestamp,
+                sourceAppName: sourceAppName,
+                persistToDisk: true
+            )
+        } else {
+            item = ClipboardItem(
+                id: id,
+                type: .image,
+                imagePath: nil,
+                imageWidth: width,
+                imageHeight: height,
+                imageHash: hash,
+                timestamp: timestamp,
+                sourceAppName: sourceAppName,
+                persistToDisk: false,
+                inMemoryImageData: pngData
+            )
         }
 
-        let item = ClipboardItem(
-            id: id,
-            type: .image,
-            imagePath: filename,
-            imageWidth: width,
-            imageHeight: height,
-            imageHash: hash,
-            timestamp: timestamp,
-            sourceAppName: sourceAppName
-        )
         items.insert(item, at: 0)
         normalizeAndPersist()
     }
@@ -184,6 +214,9 @@ final class ClipboardStore {
     }
 
     func imageData(for item: ClipboardItem) -> Data? {
+        if let inMemoryImageData = item.inMemoryImageData {
+            return inMemoryImageData
+        }
         guard let url = imageURL(for: item) else { return nil }
         return try? Data(contentsOf: url)
     }
@@ -204,7 +237,9 @@ final class ClipboardStore {
                 fileURLs: existing.fileURLs,
                 timestamp: candidate.timestamp,
                 isPinned: existing.isPinned,
-                sourceAppName: candidate.sourceAppName ?? existing.sourceAppName
+                sourceAppName: candidate.sourceAppName ?? existing.sourceAppName,
+                persistToDisk: existing.persistToDisk,
+                inMemoryImageData: existing.inMemoryImageData
             )
             items.insert(promoted, at: 0)
         } else {
@@ -278,7 +313,8 @@ final class ClipboardStore {
     private func save() {
         ensureDirectoriesExist()
         do {
-            let data = try encoder.encode(items)
+            let persistableItems = items.filter(\.persistToDisk)
+            let data = try encoder.encode(persistableItems)
             try data.write(to: historyFileURL, options: .atomic)
         } catch {
             // Avoid crashing if disk write fails transiently

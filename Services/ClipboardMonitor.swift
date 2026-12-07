@@ -13,6 +13,7 @@ final class ClipboardMonitor {
     private var timer: Timer?
     private var lastObservedChangeCount: Int
     private var ignoredChangeCount: Int?
+    private var snipChangeCounts = Set<Int>()
 
     init(
         store: ClipboardStore,
@@ -49,6 +50,10 @@ final class ClipboardMonitor {
         lastObservedChangeCount = changeCount
     }
 
+    func markSnipWrite(changeCount: Int) {
+        snipChangeCounts.insert(changeCount)
+    }
+
     func pollPasteboard() {
         let currentChangeCount = pasteboard.changeCount
         guard currentChangeCount != lastObservedChangeCount else {
@@ -61,18 +66,19 @@ final class ClipboardMonitor {
             return
         }
 
-        captureCurrentPasteboard()
+        let isSnip = snipChangeCounts.remove(currentChangeCount) != nil
+        captureCurrentPasteboard(isSnip: isSnip)
     }
 
-    private func captureCurrentPasteboard() {
-        if settings.ignorePasswordManagers && containsSensitiveMarkers() {
+    private func captureCurrentPasteboard(isSnip: Bool) {
+        if !isSnip && settings.ignorePasswordManagers && containsSensitiveMarkers() {
             return
         }
 
-        let sourceAppName = frontmostSourceAppName()
+        let sourceAppName = isSnip ? "Pouch Snip" : frontmostSourceAppName()
 
         // 1. Check file URLs first (Finder also writes filename string & icon TIFF)
-        if let urls = pasteboard.readObjects(
+        if !isSnip, let urls = pasteboard.readObjects(
             forClasses: [NSURL.self],
             options: [.urlReadingFileURLsOnly: true]
         ) as? [URL], !urls.isEmpty {
@@ -81,12 +87,13 @@ final class ClipboardMonitor {
         }
 
         // 2. Check images (PNG or TIFF)
-        if let imagePayload = extractImagePayload() {
+        if let imagePayload = extractImagePayload(enforceSizeCap: !isSnip) {
             store.addImage(
                 pngData: imagePayload.pngData,
                 width: imagePayload.width,
                 height: imagePayload.height,
-                sourceAppName: sourceAppName
+                sourceAppName: sourceAppName,
+                persistToDisk: !isSnip
             )
             return
         }
@@ -116,17 +123,17 @@ final class ClipboardMonitor {
         return false
     }
 
-    private func extractImagePayload() -> (pngData: Data, width: Int, height: Int)? {
+    private func extractImagePayload(enforceSizeCap: Bool = true) -> (pngData: Data, width: Int, height: Int)? {
         // Prefer PNG directly if present
         if let pngData = pasteboard.data(forType: .png) {
-            guard pngData.count <= ClipboardStore.maxImageBytes else {
+            if enforceSizeCap && pngData.count > ClipboardStore.maxImageBytes {
                 return nil
             }
             if let rep = NSBitmapImageRep(data: pngData) {
                 return (pngData, rep.pixelsWide, rep.pixelsHigh)
             }
             if let image = NSImage(data: pngData),
-               let converted = pngRepresentation(of: image) {
+               let converted = pngRepresentation(of: image, enforceSizeCap: enforceSizeCap) {
                 return converted
             }
         }
@@ -134,18 +141,18 @@ final class ClipboardMonitor {
         // Fallback to TIFF
         if let tiffData = pasteboard.data(forType: .tiff) {
             // Avoid decoding excessively huge raw TIFF buffers
-            guard tiffData.count <= ClipboardStore.maxImageBytes * 4 else {
+            if enforceSizeCap && tiffData.count > ClipboardStore.maxImageBytes * 4 {
                 return nil
             }
             if let rep = NSBitmapImageRep(data: tiffData),
                let pngData = rep.representation(using: .png, properties: [:]) {
-                guard pngData.count <= ClipboardStore.maxImageBytes else {
+                if enforceSizeCap && pngData.count > ClipboardStore.maxImageBytes {
                     return nil
                 }
                 return (pngData, rep.pixelsWide, rep.pixelsHigh)
             }
             if let image = NSImage(data: tiffData),
-               let converted = pngRepresentation(of: image) {
+               let converted = pngRepresentation(of: image, enforceSizeCap: enforceSizeCap) {
                 return converted
             }
         }
@@ -153,11 +160,13 @@ final class ClipboardMonitor {
         return nil
     }
 
-    private func pngRepresentation(of image: NSImage) -> (pngData: Data, width: Int, height: Int)? {
+    private func pngRepresentation(of image: NSImage, enforceSizeCap: Bool = true) -> (pngData: Data, width: Int, height: Int)? {
         guard let tiffData = image.tiffRepresentation,
               let rep = NSBitmapImageRep(data: tiffData),
-              let pngData = rep.representation(using: .png, properties: [:]),
-              pngData.count <= ClipboardStore.maxImageBytes else {
+              let pngData = rep.representation(using: .png, properties: [:]) else {
+            return nil
+        }
+        if enforceSizeCap && pngData.count > ClipboardStore.maxImageBytes {
             return nil
         }
         return (pngData, rep.pixelsWide, rep.pixelsHigh)
